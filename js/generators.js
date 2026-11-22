@@ -1,6 +1,83 @@
 (function (global) {
   "use strict";
 
+  const SEEN_STORAGE_KEY = "goni_seen_questions_v1";
+
+  function loadSeenSet() {
+    try {
+      if (typeof localStorage === "undefined") return new Set();
+      const raw = localStorage.getItem(SEEN_STORAGE_KEY);
+      if (!raw) return new Set();
+      const arr = JSON.parse(raw);
+      return Array.isArray(arr) ? new Set(arr) : new Set();
+    } catch (e) {
+      return new Set();
+    }
+  }
+
+  function saveSeenSet(set) {
+    try {
+      if (typeof localStorage === "undefined") return;
+      localStorage.setItem(SEEN_STORAGE_KEY, JSON.stringify(Array.from(set)));
+    } catch (e) {
+      // Ignore storage quota errors gracefully
+    }
+  }
+
+  function getQuestionKey(q) {
+    if (!q) return "";
+    return q.prompt + (Array.isArray(q.options) ? "||" + q.options.join("|") : "");
+  }
+
+  function pickFromBank(bank, level, usedPrompts, spread, fallbackToAll) {
+    if (!Array.isArray(bank) || bank.length === 0) return null;
+    const lvl = Math.max(1, Math.min(10, level));
+    const maxSpread = typeof spread === "number" ? spread : 2;
+    const seen = loadSeenSet();
+
+    let levelPool = bank.filter(function (q) {
+      return Math.abs(q.level - lvl) <= maxSpread;
+    });
+    if (levelPool.length === 0 && fallbackToAll) {
+      levelPool = bank.slice();
+    }
+    if (levelPool.length === 0) return null;
+
+    // 1. Prefer questions not used in current round AND not seen in previous rounds
+    let pool = levelPool.filter(function (q) {
+      const key = getQuestionKey(q);
+      return (!usedPrompts || !usedPrompts.has(key)) && !seen.has(key);
+    });
+
+    // 2. If all levelPool questions were seen before, reset seen history for this pool
+    if (pool.length === 0) {
+      levelPool.forEach(function (q) { seen.delete(getQuestionKey(q)); });
+      pool = levelPool.filter(function (q) {
+        const key = getQuestionKey(q);
+        return !usedPrompts || !usedPrompts.has(key);
+      });
+    }
+
+    // 3. Fallback if current round already exhausted levelPool
+    if (pool.length === 0 && fallbackToAll) {
+      pool = bank.filter(function (q) {
+        const key = getQuestionKey(q);
+        return !usedPrompts || !usedPrompts.has(key);
+      });
+    }
+    if (pool.length === 0) {
+      if (!fallbackToAll) return null;
+      pool = levelPool;
+    }
+
+    const pick = pool[randInt(0, pool.length - 1)];
+    const pickKey = getQuestionKey(pick);
+    if (usedPrompts) usedPrompts.add(pickKey);
+    seen.add(pickKey);
+    saveSeenSet(seen);
+    return pick;
+  }
+
   function randInt(min, max) {
     return Math.floor(Math.random() * (max - min + 1)) + min;
   }
@@ -38,8 +115,25 @@
     };
   }
 
-  function generateMathQuestion(level) {
+  function generateMathQuestion(level, usedPrompts) {
     const lvl = Math.max(1, Math.min(10, level));
+    const mathWordBank = global.GoniQuestionsData ? global.GoniQuestionsData.MATH_WORD_BANK : [];
+    if (mathWordBank && mathWordBank.length > 0 && Math.random() < 0.3) {
+      const pick = pickFromBank(mathWordBank, lvl, usedPrompts, 1, false);
+      if (pick) {
+        return {
+          category: "math",
+          type: "quiz",
+          level: lvl,
+          kicker: pick.kicker,
+          prompt: pick.prompt,
+          options: pick.options,
+          answer: pick.answer,
+          explanation: pick.explanation,
+          timeLimit: 28
+        };
+      }
+    }
     const useNumpad = Math.random() < 0.65;
 
     if (lvl <= 2) {
@@ -244,24 +338,22 @@
   function generateLogicQuestion(level, usedPrompts) {
     const lvl = Math.max(1, Math.min(10, level));
     const bank = global.GoniQuestionsData ? global.GoniQuestionsData.LOGIC_TEXT_BANK : [];
-    const candidates = bank.filter(function (q) {
-      return Math.abs(q.level - lvl) <= 2 && (!usedPrompts || !usedPrompts.has(q.prompt));
-    });
 
-    if (candidates.length > 0 && Math.random() < 0.48) {
-      const pick = candidates[randInt(0, candidates.length - 1)];
-      if (usedPrompts) usedPrompts.add(pick.prompt);
-      return {
-        category: "logic",
-        type: "quiz",
-        level: lvl,
-        kicker: pick.kicker,
-        prompt: pick.prompt,
-        options: pick.options,
-        answer: pick.answer,
-        explanation: pick.explanation,
-        timeLimit: 32
-      };
+    if (bank && bank.length > 0 && Math.random() < 0.5) {
+      const pick = pickFromBank(bank, lvl, usedPrompts, 2, false);
+      if (pick) {
+        return {
+          category: "logic",
+          type: "quiz",
+          level: lvl,
+          kicker: pick.kicker,
+          prompt: pick.prompt,
+          options: pick.options,
+          answer: pick.answer,
+          explanation: pick.explanation,
+          timeLimit: 32
+        };
+      }
     }
     return generateSequenceQuestion(lvl);
   }
@@ -374,19 +466,7 @@
   function generateVerbalQuestion(level, usedPrompts) {
     const lvl = Math.max(1, Math.min(10, level));
     const bank = global.GoniQuestionsData ? global.GoniQuestionsData.VERBAL_BANK : [];
-    let pool = bank.filter(function (q) {
-      return Math.abs(q.level - lvl) <= 2 && (!usedPrompts || !usedPrompts.has(q.prompt));
-    });
-    if (pool.length === 0) {
-      pool = bank.filter(function (q) {
-        return !usedPrompts || !usedPrompts.has(q.prompt);
-      });
-    }
-    if (pool.length === 0) {
-      pool = bank;
-    }
-    const pick = pool[randInt(0, pool.length - 1)];
-    if (usedPrompts) usedPrompts.add(pick.prompt);
+    const pick = pickFromBank(bank, lvl, usedPrompts, 2, true);
     return {
       category: "verbal",
       type: "quiz",
@@ -404,7 +484,7 @@
     const used = new Set();
     const questions = [];
     for (let i = 0; i < (count || 5); i++) {
-      if (category === "math") questions.push(generateMathQuestion(level));
+      if (category === "math") questions.push(generateMathQuestion(level, used));
       else if (category === "logic") questions.push(generateLogicQuestion(level, used));
       else if (category === "memory") questions.push(generateMemoryQuestion(level));
       else questions.push(generateVerbalQuestion(level, used));
@@ -415,8 +495,8 @@
   function generateDiagnosticSet() {
     const used = new Set();
     return [
-      generateMathQuestion(3),
-      generateMathQuestion(6),
+      generateMathQuestion(3, used),
+      generateMathQuestion(6, used),
       generateLogicQuestion(3, used),
       generateLogicQuestion(6, used),
       generateMemoryGridQuestion(3),
