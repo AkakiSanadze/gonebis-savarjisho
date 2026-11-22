@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="ka" data-palette="indigo">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      var savedScheme = localStorage.getItem("goni_color_scheme");
+      if (savedScheme === "light" || savedScheme === "dark") {
+        document.querySelector('meta[name="color-scheme"]').content = savedScheme;
+      }
+      var savedPalette = localStorage.getItem("goni_palette");
+      if (savedPalette) {
+        document.documentElement.setAttribute("data-palette", savedPalette);
+      }
+    } catch (e) {}
+  </script>
+  <meta name="theme-color" content="#4F46E5">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="გონების სავარჯიშო">
+  <title>გონების სავარჯიშო — ტვინისა და ლოგიკის პლატფორმა</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128' fill='none'%3E%3Crect x='8' y='8' width='112' height='112' rx='30' fill='%234F46E5'/%3E%3Cpath d='M64 30C46.5 30 34 42.5 34 58.5C34 68.8 39.2 77.6 47.4 82.8C49.2 83.9 50.3 85.8 50.5 87.9L51.1 93C51.4 95.8 53.8 98 56.6 98H71.4C74.2 98 76.6 95.8 76.9 93L77.5 87.9C77.7 85.8 78.8 83.9 80.6 82.8C88.8 77.6 94 68.8 94 58.5C94 42.5 81.5 30 64 30Z' stroke='%23FFFFFF' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M65.5 40L56.5 56H64.5L62.5 70L71.5 54H63.5L65.5 40Z' fill='%23FDE047'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/styles.css">
+  <script defer src="js/storage.js"></script>
+  <script defer src="js/audio.js"></script>
+  <script defer src="js/questions-data.js"></script>
+  <script defer src="js/generators.js"></script>
+  <script defer src="js/app.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Desktop Sidebar -->
+    <aside class="sidebar" aria-label="მთავარი ნავიგაცია">
+      <div class="brand-lockup">
+        <img src="assets/logo.svg" alt="გონების სავარჯიშო ლოგო" class="brand-logo" width="42" height="42">
+        <div>
+          <div class="brand-name">გონების სავარჯიშო</div>
+          <div class="brand-sub">ტვინისა და ლოგიკის პლატფორმა</div>
+        </div>
+      </div>
+
+      <nav class="side-nav" id="sideNav">
+        <button type="button" class="nav-item active" data-view="home">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/></svg>
+          </span>
+          <span>მთავარი</span>
+        </button>
+        <button type="button" class="nav-item" data-view="categories">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>
+          </span>
+          <span>კატეგორიები</span>
+        </button>
+        <button type="button" class="nav-item" data-view="progress">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20V10M18 20V4M6 20v-4"/></svg>
+          </span>
+          <span>პროგრესი</span>
+        </button>
+        <button type="button" class="nav-item" data-view="settings">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </span>
+          <span>პარამეტრები</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="privacy-pill">
+          <span class="dot-green"></span>
+          <span>100% პრივატული • ლოკალური</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="main-wrap">
+      <!-- Top Mobile Header -->
+      <header class="mobile-header">
+        <div class="brand-lockup-sm">
+          <img src="assets/logo.svg" alt="გონების სავარჯიშო" width="32" height="32">
+          <span class="brand-name-sm">გონების სავარჯიშო</span>
+        </div>
+        <div class="header-stats">
+          <span class="stat-chip streak-chip" title="უწყვეტი დღეების სერია">
+            <span aria-hidden="true">🔥</span>
+            <strong id="headerStreak">0</strong>
+          </span>
+          <span class="stat-chip xp-chip" title="დაგროვილი XP">
+            <span aria-hidden="true">⚡</span>
+            <strong id="headerXp">0</strong>
+          </span>
+        </div>
+      </header>
+
+      <main class="content-area" id="mainContent">
+        <!-- HOME VIEW -->
+        <section id="view-home" class="view active" aria-labelledby="homeGreeting">
+          <div class="hero-header">
+            <div>
+              <h1 id="homeGreeting" class="page-title">გამარჯობა!</h1>
+              <p class="page-subtitle" id="homeSubtitle">მზად ხარ დღევანდელი გონებრივი ვარჯიშისთვის?</p>
+            </div>
+            <div class="desktop-stats">
+              <div class="stat-pill">
+                <span>🔥 სერია</span>
+                <strong id="desktopStreak">0 დღე</strong>
+              </div>
+              <div class="stat-pill">
+                <span>⚡ ქულა</span>
+                <strong id="desktopXp">0 XP</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- Diagnostic Banner (shown if diagnostic not completed yet or skipped) -->
+          <div id="diagnosticBanner" class="card banner-card hidden">
+            <div class="banner-content">
+              <div class="banner-badge">რეკომენდებული</div>
+              <h2>განსაზღვრე შენი საწყისი დონე</h2>
+              <p>გაიარე მოკლე 8-ამოცანიანი ტესტი (2 წუთი), რათა პლატფორმამ ზუსტად შენს ცოდნაზე მოირგოს სირთულე.</p>
+            </div>
+            <div class="banner-actions">
+              <button type="button" class="btn btn-primary" id="startDiagnosticFromBannerBtn">ტესტის დაწყება</button>
+            </div>
+          </div>
+
+          <!-- Daily Training Card -->
+          <div class="card daily-card">
+            <div class="daily-card-top">
+              <div>
+                <span class="badge badge-accent">დღის პერსონალური ვარჯიში</span>
+                <h2 class="daily-title">4-რაუნდიანი კომპლექსური სესია</h2>
+                <p class="daily-desc" id="dailyFocusText">შერჩეულია შენი მიმდინარე დონეების მიხედვით</p>
+              </div>
+              <div class="daily-ring-wrap">
+                <svg class="progress-ring" width="68" height="68" viewBox="0 0 68 68">
+                  <circle class="ring-bg" cx="34" cy="34" r="28" stroke-width="6" fill="none"/>
+                  <circle class="ring-fill" id="dailyRingFill" cx="34" cy="34" r="28" stroke-width="6" fill="none" stroke-dasharray="175.93" stroke-dashoffset="175.93"/>
+                </svg>
+                <span class="ring-label" id="dailyProgressLabel">0/4</span>
+              </div>
+            </div>
+            <div class="daily-rounds-strip" id="dailyRoundsStrip"></div>
+            <div class="daily-actions">
+              <button type="button" class="btn btn-primary btn-lg" id="startDailyBtn">დღის ვარჯიშის დაწყება</button>
+            </div>
+          </div>
+
+          <!-- Quick Categories Grid -->
+          <div class="section-head">
+            <h2>თავისუფალი ვარჯიში</h2>
+            <button type="button" class="btn-link" id="seeAllCategoriesBtn">ყველა დონე →</button>
+          </div>
+          <div class="categories-grid" id="homeCategoriesGrid"></div>
+        </section>
+
+        <!-- CATEGORIES & LEVELS VIEW -->
+        <section id="view-categories" class="view" aria-labelledby="categoriesHeading">
+          <div class="section-head-lg">
+            <h1 id="categoriesHeading" class="page-title">კატეგორიები და დონეები</h1>
+            <p class="page-subtitle">აირჩიე მიმართულება და გაიარე 10 მზარდი სირთულის დონე</p>
+          </div>
+          <div id="categoriesListContainer" class="categories-detail-list"></div>
+        </section>
+
+        <!-- PROGRESS & RADAR VIEW -->
+        <section id="view-progress" class="view" aria-labelledby="progressHeading">
+          <div class="section-head-lg">
+            <h1 id="progressHeading" class="page-title">შენი პროგრესი</h1>
+            <p class="page-subtitle">გონებრივი უნარების ბალანსი, სტატისტიკა და მიღწევები</p>
+          </div>
+
+          <div class="progress-grid">
+            <div class="card radar-card">
+              <h2>ტვინის რადარი</h2>
+              <p class="muted-text">ოთხივე მიმართულების მიმდინარე დონე (1–10)</p>
+              <div class="radar-wrap" id="radarChartWrap"></div>
+            </div>
+
+            <div class="card summary-stats-card">
+              <h2>ზოგადი სტატისტიკა</h2>
+              <div class="kpi-grid" id="kpiGrid"></div>
+            </div>
+          </div>
+
+          <div class="section-head">
+            <h2>ჯილდოები და ბეიჯები</h2>
+          </div>
+          <div class="badges-grid" id="badgesGrid"></div>
+        </section>
+
+        <!-- SETTINGS VIEW -->
+        <section id="view-settings" class="view" aria-labelledby="settingsHeading">
+          <div class="section-head-lg">
+            <h1 id="settingsHeading" class="page-title">პარამეტრები და პრივატულობა</h1>
+            <p class="page-subtitle">ყველა მონაცემი ინახება მხოლოდ შენს მოწყობილობაზე, სერვერის გარეშე</p>
+          </div>
+
+          <div class="settings-stack">
+            <!-- Profile Name -->
+            <div class="card setting-card">
+              <h3>პროფილი</h3>
+              <p class="muted-text">სურვილისამებრ მიუთითე სახელი მისალმებისთვის (არასავალდებულოა).</p>
+              <div class="inline-form">
+                <input type="text" id="profileNameInput" class="text-input" placeholder="შენი სახელი ან მეტსახელი" maxlength="24">
+                <button type="button" class="btn btn-secondary" id="saveNameBtn">შენახვა</button>
+              </div>
+            </div>
+
+            <!-- Theme & Palette -->
+            <div class="card setting-card">
+              <h3>გარეგნობა და თემები</h3>
+              <div class="setting-row">
+                <div>
+                  <div class="setting-label">ფერის რეჟიმი</div>
+                  <div class="muted-text">სისტემური, ღია ან მუქი რეჟიმი</div>
+                </div>
+                <div class="segmented-control" role="group" aria-label="ფერის რეჟიმი" id="schemeControl">
+                  <button type="button" class="seg-btn" data-scheme="system">სისტემური</button>
+                  <button type="button" class="seg-btn" data-scheme="light">ღია</button>
+                  <button type="button" class="seg-btn" data-scheme="dark">მუქი</button>
+                </div>
+              </div>
+
+              <div class="setting-row">
+                <div>
+                  <div class="setting-label">ფერთა პალიტრა</div>
+                  <div class="muted-text">აირჩიე აპლიკაციის აქცენტ-ფერი</div>
+                </div>
+                <div class="palette-swatches" id="paletteControl">
+                  <button type="button" class="swatch-btn" data-palette="indigo" title="კლასიკური ინდიგო" style="--sw:#4F46E5"></button>
+                  <button type="button" class="swatch-btn" data-palette="emerald" title="ზურმუხტის სიმშვიდე" style="--sw:#059669"></button>
+                  <button type="button" class="swatch-btn" data-palette="amber" title="თბილი ქარვა" style="--sw:#D97706"></button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Sound & Haptics -->
+            <div class="card setting-card">
+              <h3>ხმა და შეგრძნებები</h3>
+              <div class="setting-row">
+                <div>
+                  <div class="setting-label">ხმოვანი ეფექტები</div>
+                  <div class="muted-text">რბილი აუდიო სიგნალები პასუხებისას</div>
+                </div>
+                <label class="switch">
+                  <input type="checkbox" id="soundToggle">
+                  <span class="slider"></span>
+                </label>
+              </div>
+              <div class="setting-row">
+                <div>
+                  <div class="setting-label">ვიბრაცია (მობილურზე)</div>
+                  <div class="muted-text">მსუბუქი უკუკავშირი შეხებისას</div>
+                </div>
+                <label class="switch">
+                  <input type="checkbox" id="hapticsToggle">
+                  <span class="slider"></span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Diagnostic & Data Export/Import -->
+            <div class="card setting-card">
+              <h3>მონაცემების მართვა (იმპორტ / ექსპორტი)</h3>
+              <p class="muted-text">გადაიტანე შენი პროგრესი სხვა ტელეფონში ან კომპიუტერში ფაილით ან სარეზერვო კოდით.</p>
+              <div class="actions-wrap">
+                <button type="button" class="btn btn-primary" id="exportJsonBtn">📥 ფაილად შენახვა (.json)</button>
+                <button type="button" class="btn btn-secondary" id="importJsonBtn">📤 ფაილიდან აღდგენა</button>
+                <input type="file" id="importFileInput" accept=".json,application/json" hidden>
+                <button type="button" class="btn btn-secondary" id="openCodeModalBtn">🔑 სარეზერვო კოდით გაცვლა</button>
+              </div>
+              <hr class="divider">
+              <div class="actions-wrap">
+                <button type="button" class="btn btn-secondary" id="retakeDiagnosticBtn">🧭 სადიაგნოსტიკო ტესტის ხელახლა გავლა</button>
+                <button type="button" class="btn btn-danger-outline" id="resetProgressBtn">🗑️ პროგრესის განულება</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- Mobile Bottom Navigation -->
+      <nav class="bottom-nav" id="bottomNav" aria-label="მობილური ნავიგაცია">
+        <button type="button" class="bottom-nav-item active" data-view="home">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/></svg>
+          <span>მთავარი</span>
+        </button>
+        <button type="button" class="bottom-nav-item" data-view="categories">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>
+          <span>კატეგორიები</span>
+        </button>
+        <button type="button" class="bottom-nav-item" data-view="progress">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20V10M18 20V4M6 20v-4"/></svg>
+          <span>პროგრესი</span>
+        </button>
+        <button type="button" class="bottom-nav-item" data-view="settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>პარამეტრები</span>
+        </button>
+      </nav>
+    </div>
+  </div>
+
+  <!-- FULLSCREEN GAME ARENA OVERLAY -->
+  <section id="gameArena" class="game-arena hidden" aria-label="სავარჯიშო არენა">
+    <div class="arena-topbar">
+      <button type="button" class="icon-btn" id="exitGameBtn" aria-label="გამოსვლა">✕</button>
+      <div class="arena-meta">
+        <span class="arena-category-pill" id="arenaCategoryLabel">არითმეტიკა</span>
+        <span class="arena-step-text" id="arenaStepLabel">1 / 5</span>
+      </div>
+      <div class="arena-timer-badge" id="arenaTimerBadge">⏱ 20წმ</div>
+    </div>
+
+    <div class="arena-progress-track">
+      <div class="arena-progress-fill" id="arenaProgressFill"></div>
+    </div>
+    <div class="smart-timer-track">
+      <div class="smart-timer-fill" id="smartTimerFill"></div>
+    </div>
+
+    <div class="arena-body" id="arenaBody">
+      <!-- Dynamic question stage rendered here -->
+    </div>
+
+    <!-- Explanation / Feedback Drawer -->
+    <div class="feedback-sheet hidden" id="feedbackSheet" aria-live="polite">
+      <div class="feedback-inner">
+        <div class="feedback-status-row">
+          <span class="feedback-icon" id="feedbackIcon">✓</span>
+          <div>
+            <div class="feedback-title" id="feedbackTitle">სწორია!</div>
+            <div class="feedback-xp" id="feedbackXp">+25 XP</div>
+          </div>
+        </div>
+        <p class="feedback-explanation" id="feedbackExplanation"></p>
+        <button type="button" class="btn btn-primary btn-lg btn-block" id="nextQuestionBtn">შემდეგი →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- WELCOME / ONBOARDING DIALOG -->
+  <dialog id="welcomeDialog" class="goni-dialog" aria-labelledby="welcomeTitle">
+    <div class="dialog-body welcome-body">
+      <img src="assets/logo.svg" alt="გონების სავარჯიშო" width="68" height="68" class="welcome-logo">
+      <h2 id="welcomeTitle">კეთილი იყოს შენი მობრძანება „გონების სავარჯიშოში“</h2>
+      <p class="dialog-text">
+        ყოველდღიური ტვინისა და ლოგიკის სავარჯიშო სივრცე. რეგისტრაციის გარეშე, 100%-ით პრივატული და შენს მოწყობილობაზე დაცული.
+      </p>
+      <div class="welcome-features">
+        <div class="wf-item"><span>🧮</span> სწრაფი არითმეტიკა</div>
+        <div class="wf-item"><span>🧩</span> ლოგიკური კანონზომიერებები</div>
+        <div class="wf-item"><span>👁️</span> ყურადღება და მეხსიერება</div>
+        <div class="wf-item"><span>💬</span> ქართული სიტყვიერი ლოგიკა</div>
+      </div>
+      <div class="dialog-actions-col">
+        <button type="button" class="btn btn-primary btn-lg btn-block" id="welcomeStartDiagnosticBtn">საწყისი დონის ტესტი (2 წთ)</button>
+        <button type="button" class="btn btn-secondary btn-block" id="welcomeSkipBtn">გამოტოვება და 1-ლი დონიდან დაწყება</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- ROUND SUMMARY DIALOG -->
+  <dialog id="summaryDialog" class="goni-dialog" aria-labelledby="summaryTitle">
+    <div class="dialog-body summary-body">
+      <div class="summary-stars" id="summaryStars">★★★</div>
+      <h2 id="summaryTitle">რაუნდი დასრულდა!</h2>
+      <p class="dialog-text" id="summarySubtitle"></p>
+      <div class="summary-stats-row" id="summaryStatsRow"></div>
+      <div class="dialog-actions-col">
+        <button type="button" class="btn btn-primary btn-lg btn-block" id="summaryContinueBtn">გაგრძელება</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- BACKUP CODE EXPORT / IMPORT DIALOG -->
+  <dialog id="codeDialog" class="goni-dialog" closedby="any" aria-labelledby="codeDialogTitle">
+    <div class="dialog-body">
+      <div class="dialog-head">
+        <h2 id="codeDialogTitle">სარეზერვო კოდით გაცვლა</h2>
+        <button type="button" class="icon-btn" id="closeCodeDialogBtn" aria-label="დახურვა">✕</button>
+      </div>
+      <p class="dialog-text">დააკოპირე ეს კოდი სხვა მოწყობილობაზე გადასატანად, ან ჩასვი უკვე არსებული კოდი პროგრესის აღსადგენად.</p>
+      <label class="field-label" for="backupCodeArea">შენი სარეზერვო კოდი:</label>
+      <textarea id="backupCodeArea" class="code-textarea" rows="4" spellcheck="false"></textarea>
+      <div class="dialog-actions-row">
+        <button type="button" class="btn btn-secondary" id="copyCodeBtn">📋 კოპირება</button>
+        <button type="button" class="btn btn-primary" id="applyCodeBtn">✅ კოდით აღდგენა</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- RESET CONFIRMATION DIALOG -->
+  <dialog id="resetDialog" class="goni-dialog" aria-labelledby="resetDialogTitle">
+    <div class="dialog-body">
+      <h2 id="resetDialogTitle">ნამდვილად გსურს პროგრესის განულება?</h2>
+      <p class="dialog-text">წაიშლება ყველა მოპოვებული დონე, ქულა, სერია და ბეიჯი. სურვილისამებრ ჯერ შეინახე სარეზერვო ასლი.</p>
+      <form method="dialog" class="dialog-actions-row">
+        <button value="cancel" class="btn btn-secondary" autofocus>გაუქმება</button>
+        <button value="confirm" class="btn btn-danger">დიახ, წაშლა</button>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

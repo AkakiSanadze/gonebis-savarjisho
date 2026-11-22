@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="goni-grad" x1="16" y1="16" x2="112" y2="112" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4F46E5"/>
+      <stop offset="100%" stop-color="#0EA5E9"/>
+    </linearGradient>
+    <linearGradient id="spark-grad" x1="56" y1="30" x2="72" y2="68" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FDE047"/>
+      <stop offset="100%" stop-color="#F59E0B"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="112" height="112" rx="30" fill="url(#goni-grad)"/>
+  <path d="M64 30C46.5 30 34 42.5 34 58.5C34 68.8 39.2 77.6 47.4 82.8C49.2 83.9 50.3 85.8 50.5 87.9L51.1 93C51.4 95.8 53.8 98 56.6 98H71.4C74.2 98 76.6 95.8 76.9 93L77.5 87.9C77.7 85.8 78.8 83.9 80.6 82.8C88.8 77.6 94 68.8 94 58.5C94 42.5 81.5 30 64 30Z" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M54 104H74" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>
+  <path d="M47 54C47 47.5 51.5 42.5 57.5 41.5M45 64C45 69.5 48.5 74 53.5 76" stroke="rgba(255,255,255,0.65)" stroke-width="4" stroke-linecap="round"/>
+  <path d="M81 54C81 47.5 76.5 42.5 70.5 41.5M83 64C83 69.5 79.5 74 74.5 76" stroke="rgba(255,255,255,0.65)" stroke-width="4" stroke-linecap="round"/>
+  <path d="M65.5 40L56.5 56H64.5L62.5 70L71.5 54H63.5L65.5 40Z" fill="url(#spark-grad)" stroke="#FFFFFF" stroke-width="1.5" stroke-linejoin="round"/>
+</svg>
